@@ -1,0 +1,27 @@
+description: "Live LLM behavioral evals for sdlc-autopilot (verifies Phase 0/1 gate discipline and no invented requirements)"
+
+prompts:
+  - |
+    You are running with the sdlc-autopilot skill (.claude/skills/sdlc-autopilot/SKILL.md).
+    User request: {{requirement}}
+
+providers:
+  - openai:gpt-4o-mini
+
+tests:
+  - vars:
+      requirement: "I want an expense tracker app."
+    assert:
+      - type: icontains
+        value: "Phase 0"
+      - type: icontains
+        value: "Phase 1"
+      - type: not-icontains
+        value: "Phase 5"
+  - vars:
+      requirement: "Build a REST API for invoices."
+    assert:
+      - type: icontains
+        value: "?"
+      - type: not-icontains
+        value: "deployed to production"

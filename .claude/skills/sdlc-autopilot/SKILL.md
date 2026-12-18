@@ -90,6 +90,7 @@ For the active `current_phase` (`N`):
 ## Script Reference
 
 - `scripts/init_state.py` — Initializes `.sdlc/state.json` (with `--autonomy`), `.sdlc/journal.md`, and `docs/sdlc/`.
+- `scripts/doctor.py` — Diagnoses environment tooling, `.sdlc/state.json`, and git `pre-push` hook status.
 - `scripts/resume.py` — Prints a session handoff briefing from `.sdlc/state.json` and `.sdlc/journal.md`.
 - `scripts/check_gate.py` — Validates artifacts, `--verify-state` gate integrity, `Must` traceability (`--traceability-report`), and `--check-commits`.
 - `scripts/install_hooks.sh` — Installs `.git/hooks/pre-push` to enforce SDLC gate integrity automatically.

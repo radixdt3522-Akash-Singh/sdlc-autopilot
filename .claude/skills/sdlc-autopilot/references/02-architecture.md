@@ -26,7 +26,8 @@ Include:
 - **Environments** (`local`, `staging`, `production`) and configuration/secret boundaries.
 - **Database Lifecycle (`docs/sdlc/db-checklist.md`):** Use `templates/db-checklist.md` for migrations, seed data, backups, retention, and PII handling.
 - **Cost & Infra Estimate (`docs/sdlc/cost-estimate.md`):** Use `templates/cost-estimate.md` so the user approves hosting, API, and domain budget at Gate 2.
-- **Stack Playbook:** Select the matching guide in `references/stacks/` (`node-express.md`, `nextjs.md`, `flutter.md`, `swiftui-ios.md`, `django-fastapi.md`, `springboot.md`).
+- **Stack Playbook:** Select the matching guide in `references/stacks/` (`node-express.md`, `nextjs.md`, `flutter.md`, `swiftui-ios.md`, `django-fastapi.md`, `springboot.md`, `go-api-cli.md`, `rust-axum.md`, `react-native-expo.md`).
+- **Monorepos (if multi-service):** Use `apps/` (deployables like `apps/web`, `apps/api`) and `packages/` (shared types, UI, config) with workspace tooling (`pnpm-workspace.yaml`, Turborepo, or Nx) and per-app CI/Docker targets.
 
 ### 4. Define API Contracts (`docs/sdlc/API-spec.md`)
 Using `templates/API-spec.md`, specify all endpoints/commands/events, request/response payloads, auth requirements, standard error format, and `REQ-*` links. (For CLI apps, document command signatures, flags, exit codes, and stdin/stdout contracts.)

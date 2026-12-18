@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.0] - 2026-12-18
+### Added
+- Additional stack playbooks: `go-api-cli.md`, `rust-axum.md`, and `react-native-expo.md`.
+- `scripts/doctor.py` to diagnose project tooling, `.sdlc/state.json`, and git `pre-push` hook health.
+- Monorepo guidance in `02-architecture.md` and `pnpm -r` workspace support in `run_checks.sh`.
+- Plugin marketplace manifest (`.claude-plugin/plugin.json`).
+- Live LLM behavioral eval config (`evals/promptfoo.yaml` and `evals/README.md`).
+
 ## [1.1.0] - 2026-12-18
 ### Added
 - Autonomy modes (`full-auto`, `guided`, `step-by-step`) in `state.json` and `init_state.py`.

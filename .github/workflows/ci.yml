@@ -53,6 +53,7 @@ jobs:
           python3 "$SCRIPTS/check_gate.py" --root "$REPO_ROOT/examples/todo-app" --verify-state
           python3 "$SCRIPTS/check_gate.py" --root "$REPO_ROOT/examples/todo-app" --traceability-report
           python3 "$SCRIPTS/sync_issues.py" --root "$REPO_ROOT/examples/todo-app"
+          python3 "$SCRIPTS/doctor.py" --root "$REPO_ROOT/examples/todo-app"
           sh "$SCRIPTS/license_check.sh" "$WORK"
 
           (cd "$WORK" && sh "$REPO_ROOT/install.sh" --uninstall)

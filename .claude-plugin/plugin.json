@@ -1,0 +1,13 @@
+{
+  "name": "sdlc-autopilot",
+  "version": "1.2.0",
+  "description": "Reusable, stack-agnostic Agent Skill that drives the entire SDLC end-to-end with verified phase gates, traceability, and cross-IDE support.",
+  "author": {
+    "name": "Akash Singh"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/radixdt3522-Akash-Singh/sdlc-autopilot",
+  "skills": [
+    ".claude/skills/sdlc-autopilot"
+  ]
+}

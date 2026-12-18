@@ -10,7 +10,14 @@ RAN_ANY=0
 
 if [ -f "package.json" ]; then
   RAN_ANY=1
-  if command -v npm >/dev/null 2>&1; then
+  if command -v pnpm >/dev/null 2>&1 && [ -f "pnpm-workspace.yaml" ]; then
+    for script in lint typecheck test build; do
+      if node -e "const p=require('./package.json'); process.exit(p.scripts && p.scripts['$script'] ? 0 : 1)" 2>/dev/null; then
+        echo "--> pnpm -r --if-present run $script"
+        pnpm -r --if-present run "$script"
+      fi
+    done
+  elif command -v npm >/dev/null 2>&1; then
     for script in lint typecheck test build; do
       if node -e "const p=require('./package.json'); process.exit(p.scripts && p.scripts['$script'] ? 0 : 1)" 2>/dev/null; then
         echo "--> npm run $script"
@@ -18,7 +25,7 @@ if [ -f "package.json" ]; then
       fi
     done
   else
-    echo "WARN: package.json found but npm is not installed" >&2
+    echo "WARN: package.json found but npm/pnpm is not installed" >&2
     exit 1
   fi
 fi
