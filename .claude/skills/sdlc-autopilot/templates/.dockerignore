@@ -1,0 +1,15 @@
+.git
+.gitignore
+.sdlc
+.env
+.env.*
+!.env.example
+node_modules
+dist
+build
+.venv
+venv
+__pycache__
+*.pyc
+coverage
+docs/sdlc

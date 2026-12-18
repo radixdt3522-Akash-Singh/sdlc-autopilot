@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
-"""Verify phase exit criteria, required artifacts, and gate approvals."""
+"""Verify phase exit criteria, required artifacts, requirement traceability, and gate approvals."""
 
 from __future__ import annotations
 
 import argparse
 import json
+import re
+import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 
 GATED_PHASES = {1, 2, 3}
+CONVENTIONAL_COMMIT_RE = re.compile(
+    r"^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-zA-Z0-9_.-]+\))?!?: .+"
+)
 
 PHASE_REQUIREMENTS: dict[int, dict[str, object]] = {
     0: {
@@ -83,7 +88,38 @@ PHASE_REQUIREMENTS: dict[int, dict[str, object]] = {
 }
 
 
-def check_phase(root: Path, phase: int, require_approval: bool) -> list[str]:
+def extract_must_reqs(prd_path: Path) -> list[str]:
+    """Extract REQ-XXX IDs marked as Must priority from PRD.md."""
+    if not prd_path.exists():
+        return []
+    must_reqs: list[str] = []
+    for line in prd_path.read_text(encoding="utf-8").splitlines():
+        if re.search(r"\bMust\b", line, re.IGNORECASE):
+            for req_id in re.findall(r"\bREQ-\d+\b", line):
+                if req_id not in must_reqs:
+                    must_reqs.append(req_id)
+    return must_reqs
+
+
+def check_conventional_commits(root: Path) -> list[str]:
+    """Verify recent commits in a git repo follow Conventional Commits."""
+    if not (root / ".git").exists():
+        return []
+    try:
+        out = subprocess.check_output(
+            ["git", "-C", str(root), "log", "-n", "10", "--pretty=%s"],
+            text=True,
+            stderr=subprocess.DEVNULL,
+        )
+    except subprocess.CalledProcessError:
+        return []
+    bad = [line for line in out.splitlines() if line.strip() and not CONVENTIONAL_COMMIT_RE.match(line)]
+    if bad:
+        return [f"Non-conventional commit message found: '{bad[0]}'"]
+    return []
+
+
+def check_phase(root: Path, phase: int, require_approval: bool, check_commits: bool = False) -> list[str]:
     errors: list[str] = []
     state_path = root / ".sdlc" / "state.json"
     if not state_path.exists():
@@ -123,6 +159,20 @@ def check_phase(root: Path, phase: int, require_approval: bool) -> list[str]:
         if not stack.get("language") or not stack.get("framework"):
             errors.append("state.json: 'stack.language' and 'stack.framework' must be set in Phase 2")
 
+    # Enforce Must-requirement traceability in Planning (4) and Testing (6).
+    if phase in (4, 6):
+        must_reqs = extract_must_reqs(root / "docs" / "sdlc" / "PRD.md")
+        target_rel = "docs/sdlc/plan.md" if phase == 4 else "docs/sdlc/test-plan.md"
+        target_path = root / target_rel
+        if must_reqs and target_path.exists():
+            target_text = target_path.read_text(encoding="utf-8")
+            missing = [req for req in must_reqs if req not in target_text]
+            if missing:
+                errors.append(f"Traceability gap in {target_rel}: missing Must requirements {', '.join(missing)}")
+
+    if check_commits and phase == 5:
+        errors.extend(check_conventional_commits(root))
+
     if require_approval and phase in GATED_PHASES:
         approvals = state.get("approvals", {})
         if not approvals.get(f"phase_{phase}", False):
@@ -138,6 +188,7 @@ def main() -> int:
     parser.add_argument("--require-approval", action="store_true", help="Also enforce user gate approval.")
     parser.add_argument("--approve", action="store_true", help="Record user approval for gated phase (1-3).")
     parser.add_argument("--advance", action="store_true", help="Advance current_phase if all checks pass.")
+    parser.add_argument("--check-commits", action="store_true", help="Verify Conventional Commits in Phase 5.")
     args = parser.parse_args()
 
     root = Path(args.root).resolve()
@@ -150,7 +201,7 @@ def main() -> int:
         state_path.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
         print(f"Recorded approval for phase {args.phase}.")
 
-    errors = check_phase(root, args.phase, args.require_approval or args.advance)
+    errors = check_phase(root, args.phase, args.require_approval or args.advance, args.check_commits)
     phase_name = PHASE_REQUIREMENTS[args.phase]["name"]
 
     if errors:

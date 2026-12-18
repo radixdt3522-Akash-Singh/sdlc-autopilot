@@ -17,7 +17,8 @@
 
 ### 2. Requirement Traceability Matrix
 - Map **every** `TASK-*` to at least one `REQ-*` or `NFR-*` ID.
-- Verify **every** `Must` requirement in `docs/sdlc/PRD.md` is covered by at least one task. Flag and add tasks for any uncovered `REQ-*`.
+- Verify **every** `Must` requirement in `docs/sdlc/PRD.md` is covered by at least one task (enforced automatically by `check_gate.py --phase 4`). Flag and add tasks for any uncovered `REQ-*`.
+- Optionally document key technical/schedule risks in `docs/sdlc/risk-register.md` using `templates/risk-register.md`.
 
 ### 3. Define Definition of Done (DoD)
 Include an explicit DoD in `docs/sdlc/plan.md` requiring for every task:

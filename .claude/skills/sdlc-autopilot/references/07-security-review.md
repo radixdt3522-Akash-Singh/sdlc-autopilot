@@ -18,8 +18,7 @@ Audit the codebase and document findings against:
 - **A09 Logging & Monitoring:** No PII/secrets in logs; auth failures and anomalies logged.
 
 ### 2. Dependency Audit & Secret Scan
-- Run the ecosystem dependency audit (`npm audit`, `pip-audit`, `govulncheck`, `cargo audit`, etc.).
-- Scan the entire repository and git history/working tree for accidental secrets, API keys, or `.env` files.
+- Run `sh <skill-dir>/scripts/security_scan.sh .` to scan for tracked `.env` files, hardcoded secret patterns, and ecosystem dependency vulnerabilities (`npm audit`, `pip-audit`, `govulncheck`, `cargo audit`).
 
 ### 3. Self-Review Code Quality Pass
 Check the codebase for:

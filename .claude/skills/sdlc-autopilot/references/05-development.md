@@ -31,5 +31,5 @@ For each `TASK-*` in `docs/sdlc/plan.md` (respecting dependencies):
 ## Exit Criteria
 1. All `Must` tasks in `docs/sdlc/plan.md` are implemented and marked complete.
 2. `bash <skill-dir>/scripts/run_checks.sh` passes (lint, typecheck, build/tests).
-3. Run `python3 <skill-dir>/scripts/check_gate.py --phase 5`.
+3. Run `python3 <skill-dir>/scripts/check_gate.py --phase 5 --check-commits`.
 4. Post a short status update (`Done`, `Next`, `Blockers`) and advance `current_phase` to `6`.

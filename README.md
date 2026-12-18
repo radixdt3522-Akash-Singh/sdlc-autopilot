@@ -2,20 +2,36 @@
 
 A reusable, stack-agnostic Agent Skill that drives the entire Software Development Lifecycle (SDLC) end-to-end from a plain-language requirement to a production-ready project, pausing for user approval only at defined gates.
 
-Works with **any IDE or AI coding agent** (Claude Code, Antigravity, Cursor, Gemini CLI, Codex, Windsurf, etc.).
+Works with **any IDE or AI coding agent** (Claude Code, Antigravity, Cursor, Gemini CLI, Codex, GitHub Copilot, Windsurf, etc.).
 
 ## One-Command Install
 
-Run this at the **root of any project**:
+### macOS / Linux (Run at the root of any project)
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/radixdt3522-Akash-Singh/sdlc-autopilot/main/install.sh | sh
 ```
 
-Or install **globally** once so it is available in every project:
+### Windows PowerShell (Run at the root of any project)
+
+```powershell
+irm https://raw.githubusercontent.com/radixdt3522-Akash-Singh/sdlc-autopilot/main/install.ps1 | iex
+```
+
+### Installer Options
 
 ```bash
+# Install globally (available in all projects)
 curl -fsSL https://raw.githubusercontent.com/radixdt3522-Akash-Singh/sdlc-autopilot/main/install.sh | sh -s -- --global
+
+# Include Cursor .mdc & GitHub Copilot instruction adapters
+curl -fsSL https://raw.githubusercontent.com/radixdt3522-Akash-Singh/sdlc-autopilot/main/install.sh | sh -s -- --with-adapters
+
+# Update an existing installation
+curl -fsSL https://raw.githubusercontent.com/radixdt3522-Akash-Singh/sdlc-autopilot/main/install.sh | sh -s -- --update
+
+# Uninstall from a project
+curl -fsSL https://raw.githubusercontent.com/radixdt3522-Akash-Singh/sdlc-autopilot/main/install.sh | sh -s -- --uninstall
 ```
 
 The installer places the skill in `.claude/skills/sdlc-autopilot` (or `~/.claude/skills/sdlc-autopilot` globally) and links it for `.agent/skills/`, `.gemini/skills/`, `.codex/skills/`, and `.cursor/skills/` so your IDE/agent picks it up automatically.
@@ -27,12 +43,12 @@ The installer places the skill in `.claude/skills/sdlc-autopilot` (or `~/.claude
 | 0 | Intake | No | `.sdlc/state.json`, `docs/sdlc/intake.md` |
 | 1 | Requirements Gathering | **YES** | `docs/sdlc/PRD.md`, `docs/sdlc/user-stories.md` |
 | 2 | Architecture & Tech Stack | **YES** | `docs/sdlc/architecture.md`, `docs/sdlc/API-spec.md`, `docs/sdlc/ADRs/` |
-| 3 | UI/UX Design | **YES** | `docs/sdlc/ui-ux.md` (+ prototype if applicable) |
-| 4 | Planning | No | `docs/sdlc/plan.md` (traceability + DoD) |
+| 3 | UI/UX Design | **YES** | `docs/sdlc/ui-ux.md`, `docs/sdlc/prototype/` |
+| 4 | Planning | No | `docs/sdlc/plan.md` (traceability + DoD), `docs/sdlc/risk-register.md` |
 | 5 | Development | No | Feature branches, Conventional Commits, code, migrations |
 | 6 | Testing | No | `docs/sdlc/test-plan.md`, unit/integration/E2E, ≥ 80% coverage |
-| 7 | Security & Quality Review | No | `docs/sdlc/security-review.md` (OWASP Top 10, audit, secret scan) |
-| 8 | CI/CD & Deployment | No | CI workflow, `Dockerfile`, `docs/sdlc/deployment.md` |
+| 7 | Security & Quality Review | No | `docs/sdlc/security-review.md` (OWASP Top 10, `security_scan.sh`) |
+| 8 | CI/CD & Deployment | No | CI workflow, `Dockerfile`, `.env.example`, `docs/sdlc/deployment.md`, `runbook.md` |
 | 9 | Documentation | No | `README.md`, `CHANGELOG.md`, `docs/sdlc/user-guide.md` |
 | 10 | Release & Maintenance | No | `docs/sdlc/release-checklist.md`, SemVer tag, `docs/sdlc/backlog-v2.md` |
 
@@ -47,13 +63,15 @@ The installer places the skill in `.claude/skills/sdlc-autopilot` (or `~/.claude
 
 ```text
 .
-├── install.sh                       # Single-command cross-agent installer
+├── install.sh                       # Single-command cross-agent installer (macOS/Linux)
+├── install.ps1                      # Single-command installer (Windows PowerShell)
 ├── README.md                        # Repository overview & usage
 ├── LICENSE                          # MIT License
+├── .github/workflows/ci.yml         # Automated self-test CI
 └── .claude/skills/sdlc-autopilot/
     ├── SKILL.md                     # Lean orchestrator (<100 lines)
     ├── README.md                    # Skill documentation
     ├── references/                  # Phase guides (01–10)
-    ├── templates/                   # PRD, stories, ADR, test-plan, API-spec, etc.
-    └── scripts/                     # init_state.py, check_gate.py, run_checks.sh, coverage_report.py
+    ├── templates/                   # PRD, stories, ADR, CI, Dockerfile, runbook, prototype, etc.
+    └── scripts/                     # init_state, check_gate, change_request, run_checks, coverage_report, security_scan
 ```

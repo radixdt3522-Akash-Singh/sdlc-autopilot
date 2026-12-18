@@ -8,7 +8,7 @@
 ## Execution Steps
 
 ### 1. CI Pipeline Configuration
-Create a CI workflow (e.g., `.github/workflows/ci.yml` or matching existing CI) that runs on push/PR:
+Create a CI workflow (using `templates/ci.yml` as a starting point, or matching existing CI) that runs on push/PR:
 1. Dependency install (with lockfile/caching).
 2. Lint & formatting check.
 3. Type check & build.
@@ -16,9 +16,9 @@ Create a CI workflow (e.g., `.github/workflows/ci.yml` or matching existing CI) 
 5. Dependency security audit / secret scan.
 
 ### 2. Containerization & Environment Config
-- Create a multi-stage `Dockerfile` and `.dockerignore` (if deploying a service/web app).
-- Verify `.env.example` lists every required environment variable with safe placeholder values and comments.
-- Configure environment separation (`local`, `staging`, `production`).
+- Create a multi-stage `Dockerfile` and `.dockerignore` (starting from `templates/Dockerfile` and `templates/.dockerignore`) if deploying a service/web app.
+- Verify `.env.example` (starting from `templates/.env.example`) lists every required environment variable with safe placeholder values and comments.
+- Configure environment separation (`local`, `staging`, `production`) and an incident runbook (`docs/sdlc/runbook.md` from `templates/runbook.md`).
 
 ### 3. Deployment, Health Checks, Monitoring & Rollback (`docs/sdlc/deployment.md`)
 Document and verify:

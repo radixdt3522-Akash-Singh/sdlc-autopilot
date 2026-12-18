@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UI/UX Prototype — &lt;Project Name&gt;</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --border: #e2e8f0;
+      --radius: 8px;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.5rem; background: var(--surface); border-bottom: 1px solid var(--border); }
+    nav button { margin-left: 0.5rem; padding: 0.5rem 0.9rem; border: 1px solid var(--border); background: var(--surface); border-radius: var(--radius); cursor: pointer; }
+    nav button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    main { max-width: 960px; margin: 2rem auto; padding: 0 1rem; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1rem; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>&lt;Project Name&gt; Prototype</strong>
+    <nav aria-label="Primary">
+      <button class="active" onclick="showView('home', this)">Home</button>
+      <button onclick="showView('empty', this)">Empty State</button>
+      <button onclick="showView('error', this)">Error State</button>
+    </nav>
+  </header>
+  <main>
+    <section id="view-home" class="card">
+      <h1>Primary View</h1>
+      <p style="color: var(--muted)">Replace with core screen wireframe components.</p>
+    </section>
+    <section id="view-empty" class="card hidden">
+      <h1>No Items Yet</h1>
+      <p style="color: var(--muted)">Empty state guidance and primary CTA.</p>
+    </section>
+    <section id="view-error" class="card hidden">
+      <h1>Something Went Wrong</h1>
+      <p style="color: #b91c1c">Error state message with retry action.</p>
+    </section>
+  </main>
+  <script>
+    function showView(name, btn) {
+      document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+      document.getElementById('view-' + name).classList.remove('hidden');
+      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+  </script>
+</body>
+</html>

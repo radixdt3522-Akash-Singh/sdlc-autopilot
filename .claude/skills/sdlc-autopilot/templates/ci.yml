@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Uncomment the runtime setup matching your stack:
+      # - uses: actions/setup-node@v4
+      #   with:
+      #     node-version: "20"
+      #     cache: "npm"
+      # - run: npm ci
+
+      # - uses: actions/setup-python@v5
+      #   with:
+      #     python-version: "3.12"
+      # - run: pip install -r requirements.txt
+
+      # - uses: actions/setup-go@v5
+      #   with:
+      #     go-version: "1.23"
+
+      - name: Run lint, typecheck, test, and build
+        run: sh .claude/skills/sdlc-autopilot/scripts/run_checks.sh .
+
+      - name: Run security scan
+        run: sh .claude/skills/sdlc-autopilot/scripts/security_scan.sh .

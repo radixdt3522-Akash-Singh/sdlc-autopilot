@@ -87,6 +87,8 @@ For the active `current_phase` (`N`):
 ## Script Reference
 
 - `scripts/init_state.py` — Initializes `.sdlc/state.json` from `templates/state.json` and creates `docs/sdlc/`.
-- `scripts/check_gate.py` — Validates required artifacts, state fields, and gate approvals for `--phase <0..10>`.
+- `scripts/check_gate.py` — Validates required artifacts, `Must` requirement traceability, Conventional Commits (`--check-commits`), and gate approvals for `--phase <0..10>`.
+- `scripts/change_request.py` — Re-opens an earlier phase in `.sdlc/state.json` and logs the change request.
 - `scripts/run_checks.sh` — Auto-detects project stack (Node, Python, Go, Rust, etc.) and runs lint, typecheck, test, and build.
 - `scripts/coverage_report.py` — Evaluates coverage output against the configured threshold (default `80%`).
+- `scripts/security_scan.sh` — Scans for hardcoded secrets and runs ecosystem dependency audits.

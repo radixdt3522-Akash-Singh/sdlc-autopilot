@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate-skill:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Syntax check shell and Python scripts
+        run: |
+          sh -n install.sh
+          sh -n .claude/skills/sdlc-autopilot/scripts/run_checks.sh
+          sh -n .claude/skills/sdlc-autopilot/scripts/security_scan.sh
+          python3 -m py_compile .claude/skills/sdlc-autopilot/scripts/*.py
+
+      - name: End-to-end gate, traceability, security, and installer test
+        run: |
+          WORK="$(mktemp -d)"
+          SCRIPTS="$PWD/.claude/skills/sdlc-autopilot/scripts"
+
+          # Test installer with adapters + uninstall
+          (cd "$WORK" && sh "$PWD/install.sh" --with-adapters)
+          test -f "$WORK/.claude/skills/sdlc-autopilot/SKILL.md"
+          test -L "$WORK/.agent/skills/sdlc-autopilot"
+          test -f "$WORK/.cursor/rules/sdlc-autopilot.mdc"
+
+          # Test init_state + gate checks + traceability + change_request
+          python3 "$SCRIPTS/init_state.py" --root "$WORK" --requirement "a todo app"
+          echo "# Intake" > "$WORK/docs/sdlc/intake.md"
+          python3 "$SCRIPTS/check_gate.py" --root "$WORK" --phase 0 --advance
+
+          printf "# PRD\n| REQ-001 | Create todo | Must | US-001 |\n" > "$WORK/docs/sdlc/PRD.md"
+          printf "# Stories\n### US-001\nGiven / When / Then\n" > "$WORK/docs/sdlc/user-stories.md"
+          python3 "$SCRIPTS/check_gate.py" --root "$WORK" --phase 1 --approve --advance
+
+          # Traceability check in Phase 4 (fails when REQ-001 missing, passes when present)
+          printf "# Plan\n- TASK-001: Setup\n" > "$WORK/docs/sdlc/plan.md"
+          if python3 "$SCRIPTS/check_gate.py" --root "$WORK" --phase 4; then
+            echo "Expected traceability failure" && exit 1
+          fi
+          printf "# Plan\n- TASK-001 (REQ-001): Setup\n" > "$WORK/docs/sdlc/plan.md"
+          python3 "$SCRIPTS/check_gate.py" --root "$WORK" --phase 4
+
+          # Test change_request.py + security_scan.sh + coverage_report.py
+          python3 "$SCRIPTS/change_request.py" --root "$WORK" --phase 1 --reason "Add due dates"
+          sh "$SCRIPTS/security_scan.sh" "$WORK"
+          python3 "$SCRIPTS/coverage_report.py" --min 80 --value 85
+
+          # Test uninstall
+          REPO_ROOT="$PWD"
+          (cd "$WORK" && sh "$REPO_ROOT/install.sh" --uninstall)
+          test ! -e "$WORK/.claude/skills/sdlc-autopilot"
+          rm -rf "$WORK"

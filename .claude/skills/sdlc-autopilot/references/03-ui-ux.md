@@ -13,7 +13,7 @@
 
 ### 2. Wireframes & Prototype
 - Create wireframes for every primary screen/view (ASCII/Markdown layout or Mermaid).
-- Where the project has a visual UI (Web/Mobile), build a **clickable HTML/CSS prototype** or static preview screens under `docs/sdlc/prototype/` when helpful so the user can inspect layout and navigation before coding.
+- Where the project has a visual UI (Web/Mobile), build a **clickable HTML/CSS prototype** (starting from `templates/prototype.html`) or static preview screens under `docs/sdlc/prototype/` when helpful so the user can inspect layout and navigation before coding.
 
 ### 3. Design Tokens & Component Inventory
 - **Design Tokens:** Define color palette (primary, neutral, semantic success/warning/error with contrast ratios), typography scale, spacing scale, border radii, and elevation.
