@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "project_name": "",
+  "requirement": "",
+  "project_type": "new",
+  "stack": {
+    "category": "",
+    "language": "",
+    "framework": "",
+    "database": "",
+    "test_runner": ""
+  },
+  "current_phase": 0,
+  "completed_phases": [],
+  "approvals": {
+    "phase_1": false,
+    "phase_2": false,
+    "phase_3": false
+  },
+  "artifacts": {},
+  "decisions": [],
+  "assumptions": [],
+  "open_questions": [],
+  "change_log": [],
+  "created_at": "",
+  "updated_at": ""
+}
