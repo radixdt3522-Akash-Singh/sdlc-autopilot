@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify phase exit criteria, required artifacts, requirement traceability, and gate approvals."""
+"""Verify phase exit criteria, state integrity, requirement traceability, and gate approvals."""
 
 from __future__ import annotations
 
@@ -89,7 +89,6 @@ PHASE_REQUIREMENTS: dict[int, dict[str, object]] = {
 
 
 def extract_must_reqs(prd_path: Path) -> list[str]:
-    """Extract REQ-XXX IDs marked as Must priority from PRD.md."""
     if not prd_path.exists():
         return []
     must_reqs: list[str] = []
@@ -101,8 +100,49 @@ def extract_must_reqs(prd_path: Path) -> list[str]:
     return must_reqs
 
 
+def verify_state_integrity(root: Path) -> list[str]:
+    """Ensure current_phase has not bypassed any earlier gated phase approvals."""
+    state_path = root / ".sdlc" / "state.json"
+    if not state_path.exists():
+        return [f"Missing state file: {state_path}"]
+    state = json.loads(state_path.read_text(encoding="utf-8"))
+    cur = state.get("current_phase", 0)
+    numeric_cur = 11 if cur == "completed" else int(cur)
+    approvals = state.get("approvals", {})
+    errors: list[str] = []
+    for gated in sorted(GATED_PHASES):
+        if numeric_cur > gated and not approvals.get(f"phase_{gated}", False):
+            errors.append(
+                f"Gate integrity violation: current_phase is '{cur}' but approvals.phase_{gated} is false"
+            )
+    return errors
+
+
+def build_traceability_report(root: Path) -> str:
+    """Build a REQ-ID -> TASK -> Test Case -> Status markdown matrix."""
+    prd = root / "docs" / "sdlc" / "PRD.md"
+    plan = root / "docs" / "sdlc" / "plan.md"
+    test_plan = root / "docs" / "sdlc" / "test-plan.md"
+
+    reqs = sorted(set(re.findall(r"\bREQ-\d+\b", prd.read_text(encoding="utf-8")))) if prd.exists() else []
+    plan_lines = plan.read_text(encoding="utf-8").splitlines() if plan.exists() else []
+    test_lines = test_plan.read_text(encoding="utf-8").splitlines() if test_plan.exists() else []
+
+    rows = [
+        "| Requirement | Tasks | Test Cases | Coverage Status |",
+        "|---|---|---|---|",
+    ]
+    for req in reqs:
+        tasks = sorted({t for ln in plan_lines if req in ln for t in re.findall(r"\bTASK-\d+\b", ln)})
+        tests = sorted({tc for ln in test_lines if req in ln for tc in re.findall(r"\bTC-\d+\b", ln)})
+        status = "Covered" if (tasks and tests) else ("Planned" if tasks else "Gap")
+        rows.append(
+            f"| `{req}` | {', '.join(tasks) or '-'} | {', '.join(tests) or '-'} | {status} |"
+        )
+    return "\n".join(rows)
+
+
 def check_conventional_commits(root: Path) -> list[str]:
-    """Verify recent commits in a git repo follow Conventional Commits."""
     if not (root / ".git").exists():
         return []
     try:
@@ -133,6 +173,8 @@ def check_phase(root: Path, phase: int, require_approval: bool, check_commits: b
     if not state.get("requirement"):
         errors.append("state.json: 'requirement' must be non-empty")
 
+    errors.extend(verify_state_integrity(root))
+
     spec = PHASE_REQUIREMENTS[phase]
     for rel in spec["files"]:  # type: ignore[index]
         p = root / str(rel)
@@ -159,7 +201,6 @@ def check_phase(root: Path, phase: int, require_approval: bool, check_commits: b
         if not stack.get("language") or not stack.get("framework"):
             errors.append("state.json: 'stack.language' and 'stack.framework' must be set in Phase 2")
 
-    # Enforce Must-requirement traceability in Planning (4) and Testing (6).
     if phase in (4, 6):
         must_reqs = extract_must_reqs(root / "docs" / "sdlc" / "PRD.md")
         target_rel = "docs/sdlc/plan.md" if phase == 4 else "docs/sdlc/test-plan.md"
@@ -182,17 +223,37 @@ def check_phase(root: Path, phase: int, require_approval: bool, check_commits: b
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Verify SDLC phase gate and exit criteria.")
-    parser.add_argument("--phase", type=int, required=True, choices=range(0, 11), help="Phase number (0-10).")
+    parser = argparse.ArgumentParser(description="Verify SDLC phase gate, state integrity, and traceability.")
+    parser.add_argument("--phase", type=int, choices=range(0, 11), help="Phase number (0-10).")
     parser.add_argument("--root", default=".", help="Project root directory (default: .).")
     parser.add_argument("--require-approval", action="store_true", help="Also enforce user gate approval.")
     parser.add_argument("--approve", action="store_true", help="Record user approval for gated phase (1-3).")
     parser.add_argument("--advance", action="store_true", help="Advance current_phase if all checks pass.")
     parser.add_argument("--check-commits", action="store_true", help="Verify Conventional Commits in Phase 5.")
+    parser.add_argument("--verify-state", action="store_true", help="Only verify gate approval integrity in state.json.")
+    parser.add_argument("--traceability-report", action="store_true", help="Print REQ -> TASK -> TC traceability matrix.")
     args = parser.parse_args()
 
     root = Path(args.root).resolve()
     state_path = root / ".sdlc" / "state.json"
+
+    if args.traceability_report:
+        print(build_traceability_report(root))
+        if args.phase is None and not args.verify_state:
+            return 0
+
+    if args.verify_state and args.phase is None:
+        errs = verify_state_integrity(root)
+        if errs:
+            print("STATE INTEGRITY FAILED:")
+            for e in errs:
+                print(f"  - {e}")
+            return 1
+        print("STATE INTEGRITY PASSED")
+        return 0
+
+    if args.phase is None:
+        parser.error("--phase is required unless --verify-state or --traceability-report is used.")
 
     if args.approve and args.phase in GATED_PHASES and state_path.exists():
         state = json.loads(state_path.read_text(encoding="utf-8"))

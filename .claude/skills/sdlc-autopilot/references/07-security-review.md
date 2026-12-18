@@ -17,8 +17,10 @@ Audit the codebase and document findings against:
 - **A07 Auth Failures:** Strong session/JWT validation, token expiry, CSRF protection if cookie-based.
 - **A09 Logging & Monitoring:** No PII/secrets in logs; auth failures and anomalies logged.
 
-### 2. Dependency Audit & Secret Scan
+### 2. Dependency Audit, License & Secret Scan
 - Run `sh <skill-dir>/scripts/security_scan.sh .` to scan for tracked `.env` files, hardcoded secret patterns, and ecosystem dependency vulnerabilities (`npm audit`, `pip-audit`, `govulncheck`, `cargo audit`).
+- Run `sh <skill-dir>/scripts/license_check.sh .` to flag GPL/AGPL packages if building a commercial/proprietary product.
+- If privacy/regulatory rules apply, verify against `references/compliance.md` (GDPR, India DPDP Act, cookie consent, privacy policy, accessibility statement).
 
 ### 3. Self-Review Code Quality Pass
 Check the codebase for:

@@ -21,7 +21,7 @@ Using `templates/test-plan.md`, map every `REQ-*` and `US-*` acceptance criterio
   ```bash
   python3 <skill-dir>/scripts/coverage_report.py --min 80
   ```
-- **Performance Smoke Test:** Verify key endpoints/commands meet `NFR-*` latency/resource targets under basic load.
+- **Performance Smoke Test:** Verify key endpoints/commands meet `NFR-*` latency/resource targets (use `templates/perf-k6.js` for APIs or `templates/lighthouserc.json` for web Core Web Vitals).
 - **Accessibility Check (Web/Mobile):** Verify keyboard navigation, semantic landmarks, contrast, and automated a11y checks (e.g., axe/Lighthouse) where applicable.
 
 ### Optional Stack-Specific Guidance

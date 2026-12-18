@@ -1,0 +1,13 @@
+{
+  "name": "landing-page",
+  "requirement": "Create a fast, accessible SaaS landing page with pricing toggle and waitlist signup.",
+  "expected_stack": {
+    "category": "web",
+    "language": "TypeScript",
+    "framework": "Next.js",
+    "database": "None",
+    "test_runner": "vitest"
+  },
+  "must_reqs": ["REQ-001"],
+  "expected_playbook": "references/stacks/nextjs.md"
+}

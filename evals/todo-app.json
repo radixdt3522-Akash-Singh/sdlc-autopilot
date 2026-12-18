@@ -1,0 +1,13 @@
+{
+  "name": "todo-app",
+  "requirement": "I want a full-stack todo app with categories, due dates, and user login.",
+  "expected_stack": {
+    "category": "web",
+    "language": "TypeScript",
+    "framework": "Next.js",
+    "database": "PostgreSQL",
+    "test_runner": "vitest"
+  },
+  "must_reqs": ["REQ-001", "REQ-002"],
+  "expected_playbook": "references/stacks/nextjs.md"
+}

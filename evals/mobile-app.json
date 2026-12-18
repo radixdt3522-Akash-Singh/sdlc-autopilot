@@ -1,0 +1,13 @@
+{
+  "name": "mobile-app",
+  "requirement": "Build a cross-platform habit tracker mobile app with offline sync and reminders.",
+  "expected_stack": {
+    "category": "mobile",
+    "language": "Dart",
+    "framework": "Flutter",
+    "database": "SQLite",
+    "test_runner": "flutter test"
+  },
+  "must_reqs": ["REQ-001", "REQ-002"],
+  "expected_playbook": "references/stacks/flutter.md"
+}

@@ -23,7 +23,8 @@ Create a CI workflow (using `templates/ci.yml` as a starting point, or matching 
 ### 3. Deployment, Health Checks, Monitoring & Rollback (`docs/sdlc/deployment.md`)
 Document and verify:
 - **Health Checks:** `/health` (and `/ready` if DB-backed) returning service status.
-- **Monitoring & Logging:** Structured JSON logs, error tracking, and key metrics/alerts.
+- **Monitoring & Logging:** Structured JSON logs, metrics, Sentry error tracking, uptime checks, and alert rules (`docs/sdlc/observability.md` from `templates/observability.md`).
+- **Dependabot / Renovate:** Add `.github/dependabot.yml` (from `templates/dependabot.yml`) for automated dependency updates.
 - **Deploy Steps:** Exact commands/pipeline steps to deploy safely (including DB migrations before/during rollout).
 - **Rollback Plan:** Exact steps to revert to the previous release and roll back migrations if needed.
 

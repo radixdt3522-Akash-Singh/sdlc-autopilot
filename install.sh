@@ -17,13 +17,14 @@ BRANCH="${SDLC_AUTOPILOT_BRANCH:-main}"
 SKILL_NAME="sdlc-autopilot"
 MODE="project"
 ACTION="install"
+SHOW_CHANGES=0
 WITH_ADAPTERS=0
 
 for arg in "$@"; do
   case "$arg" in
     --global|-g) MODE="global" ;;
     --project|-p) MODE="project" ;;
-    --update|-u) ACTION="install" ;;
+    --update|-u) ACTION="install"; SHOW_CHANGES=1 ;;
     --uninstall) ACTION="uninstall" ;;
     --with-adapters) WITH_ADAPTERS=1 ;;
     --help|-h)
@@ -62,7 +63,7 @@ if [ "$ACTION" = "uninstall" ]; then
     rm -rf "$target"
   done
   if [ "$MODE" = "project" ]; then
-    rm -f "$BASE_ROOT/.cursor/rules/$SKILL_NAME.mdc"
+    rm -f "$BASE_ROOT/.cursor/rules/$SKILL_NAME.mdc" "$BASE_ROOT/.windsurf/rules/$SKILL_NAME.md" "$BASE_ROOT/.clinerules"
   fi
   echo "==> Uninstalled $SKILL_NAME"
   exit 0
@@ -82,15 +83,18 @@ if [ -n "${0:-}" ] && [ -f "$0" ]; then
 fi
 
 if [ -n "$SCRIPT_DIR" ] && [ -d "$SCRIPT_DIR/.claude/skills/$SKILL_NAME" ]; then
+  SRC_ROOT="$SCRIPT_DIR"
   SRC_SKILL_DIR="$SCRIPT_DIR/.claude/skills/$SKILL_NAME"
 else
   if command -v git >/dev/null 2>&1; then
     git clone --depth 1 --branch "$BRANCH" "$REPO_URL" "$TMP_DIR/repo" >/dev/null 2>&1
-    SRC_SKILL_DIR="$TMP_DIR/repo/.claude/skills/$SKILL_NAME"
+    SRC_ROOT="$TMP_DIR/repo"
+    SRC_SKILL_DIR="$SRC_ROOT/.claude/skills/$SKILL_NAME"
   elif command -v curl >/dev/null 2>&1 && command -v tar >/dev/null 2>&1; then
     TAR_URL="${REPO_URL%.git}/archive/refs/heads/$BRANCH.tar.gz"
     curl -fsSL "$TAR_URL" | tar -xz -C "$TMP_DIR"
     SRC_SKILL_DIR="$(find "$TMP_DIR" -maxdepth 4 -type d -name "$SKILL_NAME" | head -n 1)"
+    SRC_ROOT="$(dirname "$(dirname "$(dirname "$SRC_SKILL_DIR")")")"
   else
     echo "ERROR: git or curl+tar is required to install $SKILL_NAME." >&2
     exit 1
@@ -128,6 +132,19 @@ alwaysApply: false
 Read and follow `.claude/skills/sdlc-autopilot/SKILL.md` strictly, loading only the reference file for the active phase in `.sdlc/state.json`.
 EOF
 
+  mkdir -p "$BASE_ROOT/.windsurf/rules"
+  cat <<'EOF' > "$BASE_ROOT/.windsurf/rules/sdlc-autopilot.md"
+# sdlc-autopilot
+When the user gives a product or feature requirement to build end-to-end, read and follow `.claude/skills/sdlc-autopilot/SKILL.md`.
+EOF
+
+  if [ ! -f "$BASE_ROOT/.clinerules" ]; then
+    cat <<'EOF' > "$BASE_ROOT/.clinerules"
+# sdlc-autopilot
+When asked to build a product or feature end-to-end, read and follow `.claude/skills/sdlc-autopilot/SKILL.md`.
+EOF
+  fi
+
   mkdir -p "$BASE_ROOT/.github"
   if [ ! -f "$BASE_ROOT/.github/copilot-instructions.md" ]; then
     cat <<'EOF' > "$BASE_ROOT/.github/copilot-instructions.md"
@@ -136,12 +153,24 @@ EOF
 When asked to build a product or feature end-to-end with `sdlc-autopilot`, read and follow `.claude/skills/sdlc-autopilot/SKILL.md`.
 EOF
   fi
-  echo "    Adapters: .cursor/rules/sdlc-autopilot.mdc, .github/copilot-instructions.md"
+  echo "    Adapters: Cursor (.cursor/rules), Windsurf (.windsurf/rules), Cline (.clinerules), Copilot (.github/copilot-instructions.md)"
 fi
 
-echo "==> Installed $SKILL_NAME successfully!"
+VERSION_STR="unknown"
+if [ -f "$SRC_ROOT/VERSION" ]; then
+  VERSION_STR="$(cat "$SRC_ROOT/VERSION" | tr -d '\r\n')"
+fi
+
+echo "==> Installed $SKILL_NAME v$VERSION_STR successfully!"
 echo "    Primary: $PRIMARY_DIR"
 echo "    Linked for: Claude Code, Antigravity, Gemini CLI, Codex, Cursor"
+
+if [ "$SHOW_CHANGES" -eq 1 ] && [ -f "$SRC_ROOT/CHANGELOG.md" ]; then
+  echo ""
+  echo "==> Recent changes (CHANGELOG.md):"
+  sed -n '1,25p' "$SRC_ROOT/CHANGELOG.md"
+fi
+
 echo ""
 echo "Try prompting your agent:"
 echo "  \"Use sdlc-autopilot: I want an expense tracker app.\""

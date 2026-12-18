@@ -12,14 +12,17 @@ Orchestrates software delivery from plain-language intake (Phase 0) through rele
 1. **Strict Phase Order:** Execute Phases `0` through `10` in order. Never skip a phase.
 2. **Progressive Disclosure:** At the start of a phase, read *only* `references/<NN>-<phase>.md` for the active `current_phase` in `.sdlc/state.json`. Do not preload future phases.
 3. **Verified Gates & Exit Criteria:** Never claim a phase is complete without running `scripts/check_gate.py --phase <N>` and observing exit code `0`.
-4. **Pause Only at Gates:** Ask for user approval **only** at defined gates (Phase 1 PRD, Phase 2 Architecture, Phase 3 UI/UX) or when requirements are genuinely ambiguous. Otherwise work autonomously.
+4. **Autonomy Modes (chosen in Phase 0):**
+   - `full-auto` (default): Pause for user approval **only** at Gates (Phases 1, 2, 3) or genuine ambiguity.
+   - `guided`: Also confirm after each Milestone in Phase 5.
+   - `step-by-step`: Confirm after every phase.
 5. **No Invented Requirements:** If something is ambiguous in Phase 1, ask focused clarifying questions (max ~8 at a time). If the user is unavailable, record a labeled `[ASSUMPTION]` in `.sdlc/state.json` and `docs/sdlc/PRD.md`, and flag it at the gate.
-6. **Persistent State:** Maintain `.sdlc/state.json` after every phase, approval, decision, open question, or change request so work can resume seamlessly in a new session.
+6. **Persistent State & Journal:** Maintain `.sdlc/state.json` and append a brief entry to `.sdlc/journal.md` after every task/phase so any new session can resume via `scripts/resume.py`.
 7. **Artifact Discipline:** Save all SDLC documents under `docs/sdlc/` using consistent naming and traceable IDs (`REQ-001`, `US-001`, `ADR-001`, `TASK-001`, `TC-001`).
-8. **Adapt to Existing Codebases:** In existing repositories, inspect and follow existing language, framework, linter, test, and folder conventions instead of imposing new ones.
-9. **Stack-Agnostic Until Phase 2:** Apply the optional stack-specific guidance (web, mobile, backend, CLI) inside reference files only after the stack is chosen in Phase 2.
-10. **Change Requests:** When requirements change mid-flight, re-open the earliest affected phase in `.sdlc/state.json`, update impacted artifacts (PRD, architecture, tasks, tests), and log the change in `.sdlc/state.json` (`change_log`) and `CHANGELOG.md`.
-11. **Status Updates:** After completing each phase, report a concise 3-line status update: **Done**, **Next**, **Blockers**.
+8. **Brownfield Adaptation:** When `project_type == "existing"`, follow `references/brownfield.md` (codebase audit, tech-debt report, characterization tests first, incremental refactors).
+9. **Stack Playbooks & Roles:** After Phase 2, load the matching playbook in `references/stacks/`. When delegating to sub-agents, pass the corresponding role guide in `roles/` (`product-manager.md`, `architect.md`, `designer.md`, `developer.md`, `qa.md`, `security.md`, `devops.md`).
+10. **Change Requests:** When requirements change mid-flight, run `scripts/change_request.py --phase <N> --reason "<text>"`, update impacted artifacts/tests, and log in `CHANGELOG.md`.
+11. **Status Updates & Dashboard:** After each phase, emit **Done / Next / Blockers** and refresh `docs/sdlc/DASHBOARD.md` via `scripts/dashboard.py`.
 
 ---
 
@@ -86,9 +89,14 @@ For the active `current_phase` (`N`):
 
 ## Script Reference
 
-- `scripts/init_state.py` — Initializes `.sdlc/state.json` from `templates/state.json` and creates `docs/sdlc/`.
-- `scripts/check_gate.py` — Validates required artifacts, `Must` requirement traceability, Conventional Commits (`--check-commits`), and gate approvals for `--phase <0..10>`.
+- `scripts/init_state.py` — Initializes `.sdlc/state.json` (with `--autonomy`), `.sdlc/journal.md`, and `docs/sdlc/`.
+- `scripts/resume.py` — Prints a session handoff briefing from `.sdlc/state.json` and `.sdlc/journal.md`.
+- `scripts/check_gate.py` — Validates artifacts, `--verify-state` gate integrity, `Must` traceability (`--traceability-report`), and `--check-commits`.
+- `scripts/install_hooks.sh` — Installs `.git/hooks/pre-push` to enforce SDLC gate integrity automatically.
 - `scripts/change_request.py` — Re-opens an earlier phase in `.sdlc/state.json` and logs the change request.
+- `scripts/dashboard.py` — Generates `docs/sdlc/DASHBOARD.md` with Mermaid progress and traceability matrix.
 - `scripts/run_checks.sh` — Auto-detects project stack (Node, Python, Go, Rust, etc.) and runs lint, typecheck, test, and build.
 - `scripts/coverage_report.py` — Evaluates coverage output against the configured threshold (default `80%`).
 - `scripts/security_scan.sh` — Scans for hardcoded secrets and runs ecosystem dependency audits.
+- `scripts/license_check.sh` — Flags GPL/AGPL dependencies in commercial projects.
+- `scripts/sync_issues.py` — Optional sync of `TASK-*` items to GitHub Issues (`--apply`).

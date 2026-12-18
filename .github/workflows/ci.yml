@@ -21,43 +21,40 @@ jobs:
           sh -n install.sh
           sh -n .claude/skills/sdlc-autopilot/scripts/run_checks.sh
           sh -n .claude/skills/sdlc-autopilot/scripts/security_scan.sh
-          python3 -m py_compile .claude/skills/sdlc-autopilot/scripts/*.py
+          sh -n .claude/skills/sdlc-autopilot/scripts/license_check.sh
+          sh -n .claude/skills/sdlc-autopilot/scripts/install_hooks.sh
+          python3 -m py_compile .claude/skills/sdlc-autopilot/scripts/*.py evals/run_evals.py
 
-      - name: End-to-end gate, traceability, security, and installer test
+      - name: Run skill eval suite
+        run: python3 evals/run_evals.py
+
+      - name: End-to-end gate, state integrity, hooks, adapters, and worked example check
         run: |
+          REPO_ROOT="$PWD"
           WORK="$(mktemp -d)"
-          SCRIPTS="$PWD/.claude/skills/sdlc-autopilot/scripts"
+          SCRIPTS="$REPO_ROOT/.claude/skills/sdlc-autopilot/scripts"
 
-          # Test installer with adapters + uninstall
-          (cd "$WORK" && sh "$PWD/install.sh" --with-adapters)
+          (cd "$WORK" && sh "$REPO_ROOT/install.sh" --with-adapters)
           test -f "$WORK/.claude/skills/sdlc-autopilot/SKILL.md"
           test -L "$WORK/.agent/skills/sdlc-autopilot"
           test -f "$WORK/.cursor/rules/sdlc-autopilot.mdc"
+          test -f "$WORK/.windsurf/rules/sdlc-autopilot.md"
+          test -f "$WORK/.clinerules"
+          test -f "$WORK/.github/copilot-instructions.md"
 
-          # Test init_state + gate checks + traceability + change_request
-          python3 "$SCRIPTS/init_state.py" --root "$WORK" --requirement "a todo app"
-          echo "# Intake" > "$WORK/docs/sdlc/intake.md"
-          python3 "$SCRIPTS/check_gate.py" --root "$WORK" --phase 0 --advance
-
-          printf "# PRD\n| REQ-001 | Create todo | Must | US-001 |\n" > "$WORK/docs/sdlc/PRD.md"
-          printf "# Stories\n### US-001\nGiven / When / Then\n" > "$WORK/docs/sdlc/user-stories.md"
-          python3 "$SCRIPTS/check_gate.py" --root "$WORK" --phase 1 --approve --advance
-
-          # Traceability check in Phase 4 (fails when REQ-001 missing, passes when present)
-          printf "# Plan\n- TASK-001: Setup\n" > "$WORK/docs/sdlc/plan.md"
-          if python3 "$SCRIPTS/check_gate.py" --root "$WORK" --phase 4; then
-            echo "Expected traceability failure" && exit 1
+          # Verify state integrity check fails if current_phase jumps past unapproved gate
+          python3 "$SCRIPTS/init_state.py" --root "$WORK" --requirement "a todo app" --autonomy guided
+          python3 -c "import json,pathlib; p=pathlib.Path('$WORK/.sdlc/state.json'); d=json.loads(p.read_text()); d['current_phase']=5; p.write_text(json.dumps(d))"
+          if python3 "$SCRIPTS/check_gate.py" --root "$WORK" --verify-state; then
+            echo "Expected state integrity failure" && exit 1
           fi
-          printf "# Plan\n- TASK-001 (REQ-001): Setup\n" > "$WORK/docs/sdlc/plan.md"
-          python3 "$SCRIPTS/check_gate.py" --root "$WORK" --phase 4
 
-          # Test change_request.py + security_scan.sh + coverage_report.py
-          python3 "$SCRIPTS/change_request.py" --root "$WORK" --phase 1 --reason "Add due dates"
-          sh "$SCRIPTS/security_scan.sh" "$WORK"
-          python3 "$SCRIPTS/coverage_report.py" --min 80 --value 85
+          # Verify worked example state integrity and scripts
+          python3 "$SCRIPTS/check_gate.py" --root "$REPO_ROOT/examples/todo-app" --verify-state
+          python3 "$SCRIPTS/check_gate.py" --root "$REPO_ROOT/examples/todo-app" --traceability-report
+          python3 "$SCRIPTS/sync_issues.py" --root "$REPO_ROOT/examples/todo-app"
+          sh "$SCRIPTS/license_check.sh" "$WORK"
 
-          # Test uninstall
-          REPO_ROOT="$PWD"
           (cd "$WORK" && sh "$REPO_ROOT/install.sh" --uninstall)
           test ! -e "$WORK/.claude/skills/sdlc-autopilot"
           rm -rf "$WORK"

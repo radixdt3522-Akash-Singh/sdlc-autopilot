@@ -1,0 +1,13 @@
+{
+  "name": "rest-api",
+  "requirement": "Build a multi-tenant expense tracking REST API with JWT auth and CSV export.",
+  "expected_stack": {
+    "category": "backend",
+    "language": "Python",
+    "framework": "FastAPI",
+    "database": "PostgreSQL",
+    "test_runner": "pytest"
+  },
+  "must_reqs": ["REQ-001", "REQ-002"],
+  "expected_playbook": "references/stacks/django-fastapi.md"
+}

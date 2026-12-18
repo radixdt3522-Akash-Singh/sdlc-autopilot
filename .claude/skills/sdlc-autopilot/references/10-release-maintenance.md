@@ -17,6 +17,7 @@ Document:
 - **Handover Notes:** How to operate, monitor, and roll back the system.
 - **Known Issues:** Any non-blocking limitations or edge cases.
 - **v2 Backlog:** Deferred `Should` / `Could` items from `docs/sdlc/PRD.md` plus future improvements.
+- **Post-Release Retrospective (`docs/sdlc/retro.md`):** Use `templates/retro.md` to capture what went well, what to improve, and lessons for future runs.
 
 ### 3. Final Verification
 - Run `bash <skill-dir>/scripts/run_checks.sh` one final time.
